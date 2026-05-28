@@ -2,7 +2,7 @@
 
 Welcome to the Knightwatch documentation. Knightwatch is a lightweight, real-time browser-based dashboard for monitoring system performance, live screenshots, and process activity on a remote or local machine.
 
-For installation and basic usage, see the [README](https://github.com/YofaGh/knightwatch#readme)](https://github.com/YofaGh/knightwatch#readme).
+For installation and basic usage, see the [README](https://github.com/YofaGh/knightwatch#readme).
 
 ---
 
