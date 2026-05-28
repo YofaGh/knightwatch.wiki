@@ -8,7 +8,7 @@ For installation and basic usage, see the [[README](https://github.com/YofaGh/kn
 
 ## Pages
 
-### 🔌 [[API Reference](https://claude.ai/chat/API-Reference)](API-Reference)
+### 🔌 [[API Reference](API-Reference)](API-Reference)
 Complete reference for all HTTP endpoints exposed by the Knightwatch server, including request formats and response shapes for every route.
 
 ### 📊 [[System Resources Monitor](https://claude.ai/chat/System-Resources-Monitor)](System-Resources-Monitor)
