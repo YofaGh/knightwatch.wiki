@@ -8,7 +8,7 @@ For installation and basic usage, see the [[README](https://github.com/YofaGh/kn
 
 ## Pages
 
-### 🔌 [[API Reference](API-Reference)](API-Reference)
+### 🔌 [API Reference](API-Reference)
 Complete reference for all HTTP endpoints exposed by the Knightwatch server, including request formats and response shapes for every route.
 
 ### 📊 [[System Resources Monitor](System-Resources-Monitor)](System-Resources-Monitor)
