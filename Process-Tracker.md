@@ -148,6 +148,7 @@ The `work_done` flag is set to `true` when all child processes of a tracked root
 | `process.all_children_gone` | All children have exited | `root_pid`, `root_name` |
 | `process.root_exited` | Root process exited | `pid`, `name` |
 | `process.work_complete` | Work-done condition met | `root_pid`, `root_name` |
+| `process.process_killed` | A process was killed via a kill or kill-tree command | `pid`, `success` |
  
 ---
  
