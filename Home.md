@@ -10,6 +10,9 @@ For installation and basic usage, see the [README](https://github.com/YofaGh/kni
 
 ### 🔌 [API Reference](API-Reference)
 Complete reference for all HTTP endpoints exposed by the Knightwatch server, including request formats and response shapes for every route.
+ 
+### 🔍 [Process Tracker](Process-Tracker)
+How to track root processes and their child trees, the work-done detection mechanic, available endpoints, and the webhook and Telegram events it emits.
 
 ### 📊 [System Resources Monitor](System-Resources-Monitor)
 How to enable hardware telemetry (CPU, memory, disks, network, battery, thermals), default alert thresholds, available endpoints, and the webhook and Telegram events it emits.
