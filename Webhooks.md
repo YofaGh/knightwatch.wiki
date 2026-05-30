@@ -37,6 +37,7 @@ Failed deliveries are retried up to 3 times with exponential backoff.
 | `process.all_children_gone` | All children have exited |
 | `process.root_exited` | Root process exited |
 | `process.work_complete` | Work-done condition met |
+| `process.process_killed` | A process was killed via a kill or kill-tree command |
 
 ## System Resources Events
 
