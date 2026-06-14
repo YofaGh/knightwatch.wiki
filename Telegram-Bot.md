@@ -40,7 +40,7 @@ The bot sends push notifications for all process events when tracking at least o
 - ✅ **All children gone** — all child processes have exited
 - 💀 **Root process exited** — the root process itself has stopped
 
-When `--system-resources` is also enabled:
+When `--system-resources` is enabled:
 
 - ⚠️ **CPU threshold exceeded** — aggregate CPU usage above 90%
 - ⚠️ **Memory threshold exceeded** — memory usage above 90%
@@ -48,7 +48,17 @@ When `--system-resources` is also enabled:
 - 🔋 **Battery low** — charge below 15% while discharging
 - 🔌 **Battery state changed** — plugged in, unplugged, or full
 
-When `--systemd` is also enabled:
+When `--docker` is enabled:
+- 🐳 **Docker started** — initial container list and count on startup
+- 🆕 **Containers appeared** — new containers detected
+- 👻 **Containers disappeared** — containers no longer visible to the tracker
+- 🔄 **Container status changed** — previous and current status for a container
+- 🏥 **Container health changed** — previous and current health state for a container
+- 💥 **Container OOM killed** — a container was terminated by the out-of-memory killer
+- ✅ / ❌ **Container action result** — success or failure of a command (stop, kill, start, restart, pause, unpause)
+
+
+When `--systemd` is enabled:
 
 - 🔴 **Unit failed** — a unit transitioned to `failed`
 - 🟢 **Unit recovered** — a previously failed unit is active again
