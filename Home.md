@@ -20,6 +20,9 @@ How to enable hardware telemetry (CPU, memory, disks, network, battery, thermals
 ### ⚙️ [Systemd Monitor](Systemd-Monitor)
 Linux-only unit tracking via D-Bus. Covers available endpoints, webhook events, and Telegram notifications for unit state changes.
 
+### 🐳 [Docker Tracker](Docker-Tracker)
+How to enable Docker container monitoring, available endpoints, container command endpoints, and the webhook and Telegram events it emits.
+
 ### 🤖 [Telegram Bot](Telegram-Bot)
 How to set up and enable the Telegram bot, and a full list of push notifications it sends for process, system resource, and systemd events.
 
