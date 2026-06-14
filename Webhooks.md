@@ -53,6 +53,20 @@ Requires `--system-resources`.
 | `resources.battery_low` | Battery charge below threshold | `charge_percent`, `threshold` |
 | `resources.battery_state_changed` | Battery state changed | `state` |
 
+## Docker Events
+
+Requires `--docker`.
+
+| Event | Description | Key `data` fields |
+| --- | --- | --- |
+| `docker.initial_snapshot` | First capture after startup | `container_count`, `containers` |
+| `docker.containers_appeared` | New containers detected | `container_count`, `containers` |
+| `docker.containers_disappeared` | Containers no longer visible | `container_count`, `containers` |
+| `docker.container_status_changed` | A container's status changed | `id`, `name`, `image`, `status`, `previous_status` |
+| `docker.container_health_changed` | A container's health status changed | `id`, `name`, `image`, `health`, `previous_health` |
+| `docker.container_oom_killed` | A container was killed by the OOM killer | `id`, `name` |
+| `docker.container_action_result` | Result of a stop/kill/start/restart/pause/unpause command | `id`, `name`, `action`, `success` |
+
 ## Systemd Events
 
 Requires `--systemd` (Linux only).
