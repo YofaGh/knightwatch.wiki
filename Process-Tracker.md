@@ -18,13 +18,15 @@ knightwatch --pid <PID1> --pid <PID2>
  
 | Endpoint | Description |
 | --- | --- |
-| `GET /root_pids` | List of all PIDs currently being tracked |
-| `GET /process/<PID>` | Full snapshot — root info, child processes, and `work_done` flag |
-| `GET /process/root/<PID>` | Root process snapshot only, or `404` if it has exited |
-| `GET /process/children/<PID>` | Snapshots of all currently live child processes |
-| `GET /process/status/<PID>` | Lightweight summary — alive/dead, child count, and `work_done` flag |
-| `GET /top-processes` | Top N processes sorted by CPU or memory (requires `--top-processes`) |
-| `GET /supported-signals` | Signals supported on the current platform |
+| `GET /api/root_pids` | List of all PIDs currently being tracked |
+| `GET /api/process/<PID>` | Full snapshot — root info, child processes, and `work_done` flag |
+| `GET /api/process/trees` | All process trees currently being tracked |
+| `GET /api/process/root/<PID>` | Root process snapshot only, or `404` if it has exited |
+| `GET /api/process/children/<PID>` | Snapshots of all currently live child processes |
+| `GET /api/process/status/<PID>` | Lightweight summary — alive/dead, child count, and `work_done` flag |
+| `GET /api/process/is-done/<PID>` | Returns `true` if all children have exited, or `404` if the PID is not tracked |
+| `GET /api/top-processes` | Top N processes sorted by CPU, memory, or disk (requires `--top-processes`) |
+| `GET /api/supported-signals` | Signals supported on the current platform |
  
 ---
  
@@ -42,26 +44,26 @@ knightwatch --pid <PID> --allow-process-commands
  
 | Endpoint | Description |
 | --- | --- |
-| `POST /process/kill/<PID>` | Send a signal to a specific process |
-| `POST /process/kill-tree/<PID>` | SIGKILL a root process and its entire descendant subtree |
-| `POST /process/track/<PID>` | Begin tracking a new root PID |
-| `POST /process/untrack/<PID>` | Stop tracking a root PID and discard its state |
-| `POST /process/poll/pause` | Pause the polling loop |
-| `POST /process/poll/resume` | Resume the polling loop |
-| `POST /process/poll/interval` | Change the polling interval |
+| `POST /api/process/kill/<PID>` | Send a signal to a specific process |
+| `POST /api/process/kill-tree/<PID>` | SIGKILL a root process and its entire descendant subtree |
+| `POST /api/process/track/<PID>` | Begin tracking a new root PID |
+| `POST /api/process/untrack/<PID>` | Stop tracking a root PID and discard its state |
+| `POST /api/process/poll/pause` | Pause the polling loop |
+| `POST /api/process/poll/resume` | Resume the polling loop |
+| `POST /api/process/poll/interval` | Change the polling interval |
  
 ### Killing a Process
  
 Send a signal to a single process by PID:
  
 ```http
-POST /process/kill/1234
+POST /api/process/kill/1234
 Content-Type: application/json
  
 { "signal": "term" }
 ```
  
-Available signals depend on the platform (see `/supported-signals`):
+Available signals depend on the platform (see `/api/supported-signals`):
  
 | Signal | Value | Description |
 | --- | --- | --- |
@@ -78,7 +80,7 @@ On Windows, only `kill` is supported. Sending any other signal returns `400`.
 Sends SIGKILL to a root process and every process in its descendant subtree. Returns the list of PIDs that were successfully signalled:
  
 ```http
-POST /process/kill-tree/1234
+POST /api/process/kill-tree/1234
 ```
  
 ```json
@@ -90,13 +92,13 @@ POST /process/kill-tree/1234
 Track a new root PID at runtime without restarting the server:
  
 ```http
-POST /process/track/5678
+POST /api/process/track/5678
 ```
  
 Stop tracking a root PID and discard its accumulated state:
  
 ```http
-POST /process/untrack/5678
+POST /api/process/untrack/5678
 ```
  
 Both return `200 OK`. Tracking an already-tracked PID is a no-op.
@@ -106,19 +108,19 @@ Both return `200 OK`. Tracking an already-tracked PID is a no-op.
 Pause snapshot collection (the tracker still responds to queries and commands):
  
 ```http
-POST /process/poll/pause
+POST /api/process/poll/pause
 ```
  
 Resume at the current interval:
  
 ```http
-POST /process/poll/resume
+POST /api/process/poll/resume
 ```
  
 Change the polling interval (takes effect immediately):
  
 ```http
-POST /process/poll/interval
+POST /api/process/poll/interval
 Content-Type: application/json
  
 { "interval_ms": 2000 }
@@ -135,6 +137,8 @@ The `state` field on a process snapshot can be `running`, `sleeping`, `gone`, or
 ## Work-Done Detection
  
 The `work_done` flag is set to `true` when all child processes of a tracked root have exited. The dashboard shows a completion banner at this point. The root process itself may still be running.
+ 
+Use `GET /api/process/is-done/<PID>` for a lightweight boolean check without fetching the full snapshot.
  
 ---
  
