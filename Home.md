@@ -34,3 +34,6 @@ How to enable API authentication and manage users — adding, removing, listing,
 
 ### 💾 [Persistent Configuration](Persistent-Configuration)
 How to store and manage settings (Telegram token, webhook URLs) using the `config` subcommand so they persist across runs.
+
+### ⚙️ [Runtime Defaults](Runtime-Defaults)
+How to persist CLI flag defaults to a file so they apply automatically when running as a service, and how to override them at runtime.
