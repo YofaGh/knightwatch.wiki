@@ -12,6 +12,18 @@ The Rust backend exposes a small HTTP API (served by Axum) that the frontend pol
 | `GET /api/info` | GET | Returns server info |
 | `POST /api/shutdown` | POST | Gracefully shuts down the server |
  
+### SSE Streams
+ 
+| Endpoint | Method | Description |
+| --- | --- | --- |
+| `GET /api/sse` | GET | Streams all events |
+| `GET /api/sse/process-tracker` | GET | Streams only process events |
+| `GET /api/sse/system-resources` | GET | Streams only system resources events |
+| `GET /api/sse/systemd` | GET | Streams only systemd events |
+| `GET /api/sse/docker-tracker` | GET | Streams only Docker events |
+ 
+Each stream sends `text/event-stream` messages whose `event` field is the event name and whose `data` field is the JSON payload — the same events and payload shapes used by [Webhooks](Webhooks). See [Events](Events) for the full list of events and their `data` fields.
+ 
 ### Screenshots
  
 | Endpoint | Method | Description |
