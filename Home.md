@@ -37,3 +37,6 @@ How to store and manage settings (Telegram token, webhook URLs) using the `confi
 
 ### ⚙️ [Runtime Defaults](Runtime-Defaults)
 How to persist CLI flag defaults to a file so they apply automatically when running as a service, and how to override them at runtime.
+
+### ⚙️ [Events](Events)
+Events sent by API and Webhook.
