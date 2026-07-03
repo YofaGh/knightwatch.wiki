@@ -273,6 +273,7 @@ false
 ```json
 {
   "auth_enabled": false,
+  "shutdown_enabled": false,
   "blind": false,
   "pid": [],
   "top_processes": false,
@@ -280,7 +281,12 @@ false
   "telegram_bot": false,
   "system_resources": false,
   "systemd": false,
-  "allow_process_commands": false
+  "docker": false,
+  "allow_process_commands": false,
+  "allow_screen_commands": false,
+  "allow_system_resources_commands": false,
+  "allow_systemd_commands": false,
+  "allow_docker_commands": false
 }
 ```
  
