@@ -9,7 +9,7 @@ See [Installation](https://github.com/YofaGh/knightwatch#installation) — pass 
 ## Connecting
  
 ```bash
-knightwatch-cli --url http://localhost:8083 health
+kwctl --url http://localhost:8083 health
 ```
  
 | Option | Env var | Default |
@@ -20,7 +20,7 @@ knightwatch-cli --url http://localhost:8083 health
 If the server has auth enabled, log in once and reuse the token:
  
 ```bash
-knightwatch-cli login -u admin -p secret   # prints a bearer token
+kwctl login -u admin -p secret   # prints a bearer token
 export KW_TOKEN=<token>
 ```
  
@@ -37,4 +37,4 @@ Commands mirror the server's [API Reference](https://github.com/YofaGh/knightwat
 - **Docker** — `docker-containers`, `container`, `stop-container`, `restart-container`, poll controls, etc.
 Command names with commands requiring server flags (e.g. `--allow-process-commands`) will fail if that feature isn't enabled on the server.
  
-Run `knightwatch-cli --help` or `knightwatch-cli <command> --help` for the full list of commands and their arguments.
+Run `kwctl --help` or `kwctl <command> --help` for the full list of commands and their arguments.
