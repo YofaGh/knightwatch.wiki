@@ -31,6 +31,7 @@ knightwatch --pid <PID> --system-resources
 | `GET /api/alarms` | Current alarm snapshot — which thresholds are actively tripped, and when each last fired |
 | `GET /api/resources/thresholds` | Currently configured alert thresholds |
 | `GET /api/resources/refresh-mask` | Which subsystems are currently collected on each tick |
+| `GET /api/resources/poll/status` | GET | Returns the system resources poll interval and whether polling is paused |
  
 > **Note:** On Windows, `/api/temperatures` requires running the app as administrator.
  
