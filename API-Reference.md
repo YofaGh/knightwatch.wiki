@@ -13,7 +13,7 @@ The Rust backend exposes a small HTTP API (served by Axum) that the frontend pol
 | `POST /api/shutdown` | POST | Gracefully shuts down the server |
  
 ### SSE Streams
- 
+
 | Endpoint | Method | Description |
 | --- | --- | --- |
 | `GET /api/sse` | GET | Streams all events |
@@ -21,7 +21,9 @@ The Rust backend exposes a small HTTP API (served by Axum) that the frontend pol
 | `GET /api/sse/system-resources` | GET | Streams only system resources events |
 | `GET /api/sse/systemd` | GET | Streams only systemd events |
 | `GET /api/sse/docker-tracker` | GET | Streams only Docker events |
- 
+
+Each stream accepts an optional `ticks` query parameter (`?ticks=true`) to include tick events. Ticks are **excluded by default**.
+
 Each stream sends `text/event-stream` messages whose `event` field is the event name and whose `data` field is the JSON payload — the same events and payload shapes used by [Webhooks](Webhooks). See [Events](Events) for the full list of events and their `data` fields.
  
 ### Screenshots
@@ -57,6 +59,9 @@ Each stream sends `text/event-stream` messages whose `event` field is the event 
 | `GET /api/battery` | GET | Returns the battery snapshot, or 404 if no battery present |
 | `GET /api/host-info` | GET | Returns static host information (hostname, OS, kernel, arch, uptime) |
 | `GET /api/temperatures` | GET | Returns thermal sensor readings |
+| `GET /api/alarms` | GET | Returns the current alarm snapshot (CPU, memory, disks, battery), or 404 if unavailable |
+| `GET /api/resources/thresholds` | GET | Returns the currently configured alert thresholds, or 404 if unavailable |
+| `GET /api/resources/refresh-mask` | GET | Returns which subsystems are currently collected on each tick, or 404 if unavailable |
  
 ### Docker
  
@@ -370,6 +375,37 @@ No request body required. Resumes polling at the current poll interval. Returns 
  
 Changes the polling interval and restarts the tick timer immediately. Returns `200 OK`.
  
+### `GET /api/alarms`
+ 
+Returns the current alarm snapshot. Each subsystem alarm reports whether it is currently active and, if it has ever fired, the timestamp of its most recent transition into `active`. `since` is `null` if the alarm has never fired. Returns `404` if no snapshot is available yet.
+ 
+```json
+{
+  "cpu": { "active": false, "since": null },
+  "memory": { "active": false, "since": null },
+  "disks": [
+    ["/", { "active": false, "since": null }],
+    ["/data", { "active": true, "since": "2025-01-01T00:00:00Z" }]
+  ],
+  "battery_low": { "active": false, "since": null }
+}
+```
+ 
+`disks` is a stably-ordered list of `[mount_point, status]` pairs, one per tracked disk.
+ 
+### `GET /api/resources/thresholds`
+ 
+Returns the currently configured alert thresholds. Returns `404` if no thresholds are available yet.
+ 
+```json
+{
+  "cpu_warn": 85.0,
+  "memory_warn": 90.0,
+  "disk_warn": 95.0,
+  "battery_low": 20.0
+}
+```
+ 
 ### `POST /api/resources/thresholds`
  
 ```json
@@ -382,6 +418,21 @@ Changes the polling interval and restarts the tick timer immediately. Returns `2
 ```
  
 All fields are optional. Returns `200 OK` on success.
+ 
+### `GET /api/resources/refresh-mask`
+ 
+Returns which subsystems are currently collected on each polling tick. Returns `404` if no refresh mask is available yet.
+ 
+```json
+{
+  "cpu": true,
+  "memory": true,
+  "disks": true,
+  "networks": true,
+  "temperatures": false,
+  "gpus": false
+}
+```
  
 ### `POST /api/resources/refresh-mask`
  
@@ -633,7 +684,7 @@ Returns `200 OK`.
 }
 ```
  
-`unit_type` can be `service`, `socket`, `target`, `timer`, `mount`, `device`, or `other`.  
+`unit_type` can be `service`, `socket`, `target`, `timer`, `mount`, `device`, or `other`.
 `load_state` can be `loaded`, `not_found`, `bad_setting`, `error`, or `masked`.
  
 ### `GET /api/unit/<unit_name>`
