@@ -28,10 +28,37 @@ knightwatch --pid <PID> --system-resources
 | `GET /api/battery` | Battery snapshot, or `404` if no battery present |
 | `GET /api/host-info` | Static host information (hostname, OS, kernel, arch, uptime) |
 | `GET /api/temperatures` | Thermal sensor readings |
+| `GET /api/alarms` | Current alarm snapshot — which thresholds are actively tripped, and when each last fired |
+| `GET /api/resources/thresholds` | Currently configured alert thresholds |
+| `GET /api/resources/refresh-mask` | Which subsystems are currently collected on each tick |
  
 > **Note:** On Windows, `/api/temperatures` requires running the app as administrator.
  
 The `health` field on `/api/system` can be `healthy`, `warning`, or `critical`.
+ 
+## Alarms
+ 
+`GET /api/alarms` returns a stateful snapshot of every threshold alarm, independent of the next tick's webhook/Telegram events. Each metric reports whether it's currently `active` and, if it has ever fired, the timestamp it most recently transitioned into `active`. `since` is `null` if the alarm has never fired.
+ 
+```http
+GET /api/alarms
+```
+ 
+```json
+{
+  "cpu": { "active": false, "since": null },
+  "memory": { "active": false, "since": null },
+  "disks": [
+    ["/", { "active": false, "since": null }],
+    ["/data", { "active": true, "since": "2025-01-01T00:00:00Z" }]
+  ],
+  "battery_low": { "active": false, "since": null }
+}
+```
+ 
+`disks` is a stably-ordered list of `[mount_point, status]` pairs, one per tracked disk. Returns `404` if no snapshot is available yet.
+ 
+This is useful for polling current alarm state directly (e.g. to render a status badge), rather than reconstructing it from the `resources.*_threshold_exceeded` webhook events below.
  
 ## System Resources Commands
  
@@ -52,6 +79,40 @@ knightwatch --system-resources --allow-system-resources-commands
 | `POST /api/resources/poll/pause` | Pause the polling loop |
 | `POST /api/resources/poll/resume` | Resume the polling loop |
 | `POST /api/resources/poll/interval` | Change the polling interval |
+ 
+### Reading Current Configuration
+ 
+Both the thresholds and the refresh mask can be read back at any time — no special flags required, since these are plain `GET` endpoints.
+ 
+```http
+GET /api/resources/thresholds
+```
+ 
+```json
+{
+  "cpu_warn": 85.0,
+  "memory_warn": 90.0,
+  "disk_warn": 95.0,
+  "battery_low": 20.0
+}
+```
+ 
+```http
+GET /api/resources/refresh-mask
+```
+ 
+```json
+{
+  "cpu": true,
+  "memory": true,
+  "disks": true,
+  "networks": true,
+  "temperatures": false,
+  "gpus": false
+}
+```
+ 
+Both return `404` if no configuration has been established yet.
  
 ### Updating Thresholds
  
@@ -137,3 +198,4 @@ When both `--system-resources` and `--telegram` are enabled, the bot sends alert
 - ⚠️ **Disk threshold exceeded** — a mount point usage above 90%
 - 🔋 **Battery low** — charge below 15% while discharging
 - 🔌 **Battery state changed** — plugged in, unplugged, or full
+ 
