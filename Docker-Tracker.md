@@ -12,14 +12,15 @@ knightwatch --docker
  
 | Endpoint | Description |
 | --- | --- |
-| `GET /docker-containers` | List snapshots of all currently tracked containers |
-| `GET /container/<id_or_name>` | Full snapshot of a single container by ID or name, or `404` if not found |
-| `GET /top-containers` | Top N containers sorted by CPU or memory (requires `--docker`) |
+| `GET /api/docker-containers` | List snapshots of all currently tracked containers |
+| `GET /api/container/<id_or_name>` | Full snapshot of a single container by ID or name, or `404` if not found |
+| `GET /api/top-containers` | Top N containers sorted by CPU or memory (requires `--docker`) |
+| `GET /api/docker/poll/status` | GET | Returns the Docker tracker poll interval and whether polling is paused |
  
 ### Top Containers
  
 ```
-GET /top-containers?sort=cpu&limit=10
+GET /api/top-containers?sort=cpu&limit=10
 ```
  
 The `sort` parameter accepts `cpu` or `memory`. `limit` defaults to all containers if omitted.
@@ -40,22 +41,22 @@ knightwatch --docker --allow-docker-commands
  
 | Endpoint | Description |
 | --- | --- |
-| `POST /docker/stop-container` | Stop a container, with an optional timeout before killing it |
-| `POST /docker/kill-container` | Send a signal to a container |
-| `POST /docker/start-container` | Start a container |
-| `POST /docker/restart-container` | Restart a container, with an optional timeout |
-| `POST /docker/pause-container` | Pause (freeze) a container |
-| `POST /docker/unpause-container` | Resume a paused container |
-| `POST /docker/poll/pause` | Pause the polling loop |
-| `POST /docker/poll/resume` | Resume the polling loop |
-| `POST /docker/poll/interval` | Change the polling interval |
+| `POST /api/docker/stop-container` | Stop a container, with an optional timeout before killing it |
+| `POST /api/docker/kill-container` | Send a signal to a container |
+| `POST /api/docker/start-container` | Start a container |
+| `POST /api/docker/restart-container` | Restart a container, with an optional timeout |
+| `POST /api/docker/pause-container` | Pause (freeze) a container |
+| `POST /api/docker/unpause-container` | Resume a paused container |
+| `POST /api/docker/poll/pause` | Pause the polling loop |
+| `POST /api/docker/poll/resume` | Resume the polling loop |
+| `POST /api/docker/poll/interval` | Change the polling interval |
  
 ### Stopping a Container
  
 Stops a container gracefully, with an optional timeout in seconds before it is forcefully killed:
  
 ```http
-POST /docker/stop-container
+POST /api/docker/stop-container
 Content-Type: application/json
  
 { "id_or_name": "my-container", "timeout_secs": 10 }
@@ -66,7 +67,7 @@ Content-Type: application/json
 Sends a signal to a container by ID or name:
  
 ```http
-POST /docker/kill-container
+POST /api/docker/kill-container
 Content-Type: application/json
  
 { "id_or_name": "my-container", "signal": "SIGKILL" }
@@ -77,7 +78,7 @@ Content-Type: application/json
 Start a stopped container:
  
 ```http
-POST /docker/start-container
+POST /api/docker/start-container
 Content-Type: application/json
  
 { "id_or_name": "my-container" }
@@ -86,7 +87,7 @@ Content-Type: application/json
 Restart a running or stopped container, with an optional pre-kill timeout:
  
 ```http
-POST /docker/restart-container
+POST /api/docker/restart-container
 Content-Type: application/json
  
 { "id_or_name": "my-container", "timeout_secs": 5 }
@@ -97,7 +98,7 @@ Content-Type: application/json
 Freeze all processes in a container:
  
 ```http
-POST /docker/pause-container
+POST /api/docker/pause-container
 Content-Type: application/json
  
 { "id_or_name": "my-container" }
@@ -106,7 +107,7 @@ Content-Type: application/json
 Resume a paused container:
  
 ```http
-POST /docker/unpause-container
+POST /api/docker/unpause-container
 Content-Type: application/json
  
 { "id_or_name": "my-container" }
@@ -117,19 +118,19 @@ Content-Type: application/json
 Pause snapshot collection (the tracker still responds to queries and commands):
  
 ```http
-POST /docker/poll/pause
+POST /api/docker/poll/pause
 ```
  
 Resume at the current interval:
  
 ```http
-POST /docker/poll/resume
+POST /api/docker/poll/resume
 ```
  
 Change the polling interval (takes effect immediately):
  
 ```http
-POST /docker/poll/interval
+POST /api/docker/poll/interval
 Content-Type: application/json
  
 { "interval_ms": 2000 }
