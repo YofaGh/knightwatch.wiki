@@ -13,7 +13,7 @@ The Rust backend exposes a small HTTP API (served by Axum) that the frontend pol
 | `POST /api/shutdown` | POST | Gracefully shuts down the server |
  
 ### SSE Streams
-
+ 
 | Endpoint | Method | Description |
 | --- | --- | --- |
 | `GET /api/sse` | GET | Streams all events |
@@ -21,9 +21,9 @@ The Rust backend exposes a small HTTP API (served by Axum) that the frontend pol
 | `GET /api/sse/system-resources` | GET | Streams only system resources events |
 | `GET /api/sse/systemd` | GET | Streams only systemd events |
 | `GET /api/sse/docker-tracker` | GET | Streams only Docker events |
-
+ 
 Each stream accepts an optional `ticks` query parameter (`?ticks=true`) to include tick events. Ticks are **excluded by default**.
-
+ 
 Each stream sends `text/event-stream` messages whose `event` field is the event name and whose `data` field is the JSON payload — the same events and payload shapes used by [Webhooks](Webhooks). See [Events](Events) for the full list of events and their `data` fields.
  
 ### Screenshots
@@ -31,6 +31,7 @@ Each stream sends `text/event-stream` messages whose `event` field is the event 
 | Endpoint | Method | Description |
 | --- | --- | --- |
 | `GET /api/screenshot` | GET | Returns a JSON array of base64-encoded PNG screen captures |
+| `GET /api/screen/poll/status` | GET | Returns the screen capture poll interval and whether polling is paused |
  
 ### Process Tracking
  
@@ -45,6 +46,7 @@ Each stream sends `text/event-stream` messages whose `event` field is the event 
 | `GET /api/process/is-done/<PID>` | GET | Returns whether all children have exited for a given root PID, or 404 if not tracked |
 | `GET /api/top-processes` | GET | Returns the top N processes sorted by the given key |
 | `GET /api/supported-signals` | GET | Returns a list of signals supported on the current platform |
+| `GET /api/process/poll/status` | GET | Returns the process tracker poll interval and whether polling is paused |
  
 ### System Resources
  
@@ -62,6 +64,7 @@ Each stream sends `text/event-stream` messages whose `event` field is the event 
 | `GET /api/alarms` | GET | Returns the current alarm snapshot (CPU, memory, disks, battery), or 404 if unavailable |
 | `GET /api/resources/thresholds` | GET | Returns the currently configured alert thresholds, or 404 if unavailable |
 | `GET /api/resources/refresh-mask` | GET | Returns which subsystems are currently collected on each tick, or 404 if unavailable |
+| `GET /api/resources/poll/status` | GET | Returns the system resources poll interval and whether polling is paused |
  
 ### Docker
  
@@ -70,6 +73,7 @@ Each stream sends `text/event-stream` messages whose `event` field is the event 
 | `GET /api/docker-containers` | GET | Returns snapshots of all tracked Docker containers (requires `--docker`) |
 | `GET /api/container/<id_or_name>` | GET | Returns a snapshot for a specific container by ID or name, or 404 if not found |
 | `GET /api/top-containers` | GET | Returns the top N containers sorted by CPU or memory (requires `--docker`) |
+| `GET /api/docker/poll/status` | GET | Returns the Docker tracker poll interval and whether polling is paused |
  
 ### Systemd
  
@@ -79,6 +83,7 @@ Each stream sends `text/event-stream` messages whose `event` field is the event 
 | `GET /api/unit/<unit_name>` | GET | Returns a snapshot for a specific unit by name, or 404 if not found |
 | `GET /api/units/<unit_state>` | GET | Returns all units matching the given active state |
 | `GET /api/failed_units` | GET | Returns all units currently in a failed state |
+| `GET /api/systemd/poll/status` | GET | Returns the systemd poll interval and whether polling is paused |
  
 ---
  
@@ -374,6 +379,19 @@ No request body required. Resumes polling at the current poll interval. Returns 
 ```
  
 Changes the polling interval and restarts the tick timer immediately. Returns `200 OK`.
+ 
+### Poll Status Endpoints
+ 
+`GET /api/screen/poll/status`, `GET /api/process/poll/status`, `GET /api/resources/poll/status`, `GET /api/systemd/poll/status`, and `GET /api/docker/poll/status` all return the same `PollStatus` shape for their respective subsystem: the current polling interval in milliseconds and whether polling is currently paused.
+ 
+```json
+{
+  "interval": 2000,
+  "paused": false
+}
+```
+ 
+Returns `404 Not Found` if the corresponding subsystem is not running (e.g. `GET /api/systemd/poll/status` on a build without systemd tracking active, or `GET /api/docker/poll/status` when started without `--docker`).
  
 ### `GET /api/alarms`
  
