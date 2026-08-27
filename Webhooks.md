@@ -12,6 +12,14 @@ knightwatch --pid <PID> --with-webhook --webhook https://example.com/hook --webh
 
 Webhook URLs can also be stored in persistent config and are merged with any `--webhook` flags at runtime (deduplicated). See [Persistent Configuration](Persistent-Configuration).
 
+### Including Tick Events
+
+Tick events are excluded from webhook delivery by default. Append `?webhook_events=tick` to a webhook URL to also receive them:
+
+```bash
+knightwatch --pid <PID> --with-webhook --webhook "https://example.com/hook?webhook_events=tick"
+```
+
 ## Payload Format
 
 ```json
@@ -30,4 +38,3 @@ Failed deliveries are retried up to 3 times with exponential backoff.
 ## Events
 
 Webhooks deliver the same set of events, with the same payload shapes, as the [SSE streams](API-Reference#sse-streams) on the API. See [Events](Events) for the full list of process, system resources, Docker, and systemd events, along with their `data` fields.
- 
