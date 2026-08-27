@@ -27,6 +27,7 @@ knightwatch --pid <PID1> --pid <PID2>
 | `GET /api/process/is-done/<PID>` | Returns `true` if all children have exited, or `404` if the PID is not tracked |
 | `GET /api/top-processes` | Top N processes sorted by CPU, memory, or disk (requires `--top-processes`) |
 | `GET /api/supported-signals` | Signals supported on the current platform |
+| `GET /api/process/poll/status` | GET | Returns the process tracker poll interval and whether polling is paused |
  
 ---
  
