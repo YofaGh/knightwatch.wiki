@@ -143,7 +143,7 @@ Use `GET /api/process/is-done/<PID>` for a lightweight boolean check without fet
  
 ---
  
-## Webhook Events
+## Events
  
 | Event | Description | Key `data` fields |
 | --- | --- | --- |
@@ -154,6 +154,9 @@ Use `GET /api/process/is-done/<PID>` for a lightweight boolean check without fet
 | `process.root_exited` | Root process exited | `pid`, `name` |
 | `process.work_complete` | Work-done condition met | `root_pid`, `root_name` |
 | `process.process_killed` | A process was killed via a kill or kill-tree command | `pid`, `success` |
+| `process.command_executed` | A mutating process command was run (success or failure) | `user`, `action`, `action_detail`, `success`, `error` |
+
+`action` is one of `kill_process`, `kill_tree`, `track_pid`, `untrack_pid`, `set_poll_interval`, `pause_poll`, or `resume_poll`. `action_detail` carries the full parameters (e.g. the PID and signal), and `error` is `null` when `success` is `true`. This event is only emitted when the server is started with `--allow-process-commands`.
  
 ---
  
