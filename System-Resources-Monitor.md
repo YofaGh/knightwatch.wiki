@@ -189,6 +189,9 @@ Content-Type: application/json
 | `resources.disk_threshold_exceeded` | Disk crossed warning threshold | `mount_point`, `usage_percent`, `threshold` |
 | `resources.battery_low` | Battery charge below threshold | `charge_percent`, `threshold` |
 | `resources.battery_state_changed` | Battery state changed | `state` |
+| `resources.command_executed` | A mutating command was run (config change or poll control) | `user`, `action`, `action_detail`, `success`, `error` |
+
+`action` is one of `set_thresholds`, `set_refresh_mask`, `set_poll_interval`, `pause_poll`, or `resume_poll`. `action_detail` carries the full parameters (the new thresholds, mask, or interval). `error` is `null` when `success` is `true`. Only emitted when started with `--allow-system-resources-commands`.
  
 ## Telegram Notifications
  
