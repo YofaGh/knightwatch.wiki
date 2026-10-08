@@ -14,6 +14,9 @@ Complete reference for all HTTP endpoints exposed by the Knightwatch server, inc
 ### 🔍 [Process Tracker](Process-Tracker)
 How to track root processes and their child trees, the work-done detection mechanic, available endpoints, and the webhook and Telegram events it emits.
 
+### 🖥️ [Screen Capture](Screen-Capture)
+How live screenshots work, how to disable them with `--blind`, available endpoints, and the poll-control commands and webhook event for the capture loop.
+
 ### 📊 [System Resources Monitor](System-Resources-Monitor)
 How to enable hardware telemetry (CPU, memory, disks, network, battery, thermals), default alert thresholds, available endpoints, and the webhook and Telegram events it emits.
 
@@ -23,11 +26,17 @@ Linux-only unit tracking via D-Bus. Covers available endpoints, webhook events, 
 ### 🐳 [Docker Tracker](Docker-Tracker)
 How to enable Docker container monitoring, available endpoints, container command endpoints, and the webhook and Telegram events it emits.
 
+### 🕑 [Event History](Event-History)
+How Knightwatch persists events to daily log files, the 30-day retention, and how to query past events by time range and limit.
+
+### 🔗 [Socket](Socket)
+Persistent TCP and WebSocket interface with length-prefixed JSON messages, covering the handshake, authentication, queries, commands, and live event delivery.
+
 ### 🤖 [Telegram Bot](Telegram-Bot)
-How to set up and enable the Telegram bot, and a full list of push notifications it sends for process, system resource, and systemd events.
+How to set up and enable the Telegram bot, and a full list of push notifications it sends for sub-system events.
 
 ### 🪝 [Webhooks](Webhooks)
-Payload format, retry behavior, and a complete catalogue of all events emitted by the process monitor, system resources monitor, and systemd monitor.
+Payload format, retry behavior, and delivery of all events emitted by the sub-systems.
 
 ### 🔒 [Authentication](Authentication)
 How to enable API authentication and manage users — adding, removing, listing, and linking Telegram accounts.
