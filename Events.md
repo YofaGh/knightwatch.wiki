@@ -10,7 +10,8 @@ This page documents every event Knightwatch can emit. It's the shared reference 
   "event": "process.children_exited",
   "timestamp": "2025-01-01T00:00:00Z",
   "data": {
-    "pids": [5678, 5679]
+    "pid": 1234,
+    "children": [5678, 5679]
   }
 }
 ```
