@@ -86,7 +86,7 @@ Content-Type: application/json
  
 ---
  
-## Webhook Events
+## Events
  
 | Event | Description | Key `data` fields |
 | --- | --- | --- |
@@ -96,6 +96,9 @@ Content-Type: application/json
 | `systemd.unit_recovered` | A previously failed unit recovered | `unit_name` |
 | `systemd.unit_appeared` | A new unit became visible | `unit_name`, `active_state`, `sub_state`, `description` |
 | `systemd.unit_disappeared` | A unit is no longer present | `unit_name` |
+| `systemd.command_executed` | A mutating command was run (unit control or poll control) | `user`, `action`, `action_detail`, `success`, `error` |
+
+`action` is one of `control`, `set_poll_interval`, `pause_poll`, or `resume_poll`. For `control`, `action_detail` includes the `unit_name` and the requested `action` (`start`, `stop`, `restart`, `reload`). `error` is `null` when `success` is `true`. Only emitted when started with `--allow-systemd-commands`.
  
 ## Telegram Notifications
  
