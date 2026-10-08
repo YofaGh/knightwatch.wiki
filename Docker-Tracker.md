@@ -149,6 +149,9 @@ Content-Type: application/json
 | `docker.container_health_changed` | A container's health status changed | `id`, `name`, `image`, `health`, `previous_health` |
 | `docker.container_oom_killed` | A container was killed by the OOM killer | `id`, `name` |
 | `docker.container_action_result` | Result of a stop/kill/start/restart/pause/unpause command | `id`, `name`, `action`, `success` |
+| `docker.command_executed` | A mutating command was run (container action or poll control) | `user`, `action`, `action_detail`, `id_or_name`, `container_name`, `success`, `error` |
+
+`action` is one of `stop`, `kill`, `start`, `restart`, `pause`, `unpause`, `set_poll_interval`, `pause_poll`, or `resume_poll`. `id_or_name` is the target the user supplied and `container_name` is the resolved name if known. Both are `null` for poll-control actions. `error` is `null` when `success` is `true`. Only emitted when started with `--allow-docker-commands`.
  
 ---
  
