@@ -79,4 +79,26 @@ Requires `--systemd` (Linux only).
 | `systemd.unit_appeared` | A new unit became visible | `unit_name`, `active_state`, `sub_state`, `description` |
 | `systemd.unit_disappeared` | A unit is no longer present | `unit_name` |
 | `systemd.command_executed` | A mutating command was run (unit control or poll control) | `user`, `action`, `action_detail`, `success`, `error` |
+
+## Command Executed Events
+
+Every monitor emits a `*.command_executed` event whenever a mutating command runs, whether it succeeded or failed. These are only emitted when the matching `--allow-*-commands` flag is enabled.
+
+| Field | Description |
+| --- | --- |
+| `user` | The user who issued the command |
+| `action` | Short action name (see below) |
+| `action_detail` | Full action with its parameters (e.g. PID and signal, or the new interval) |
+| `success` | `true` if the command succeeded |
+| `error` | Error message, or `null` when `success` is `true` |
+
+| Event | `action` values |
+| --- | --- |
+| `process.command_executed` | `kill_process`, `kill_tree`, `track_pid`, `untrack_pid`, `set_poll_interval`, `pause_poll`, `resume_poll` |
+| `resources.command_executed` | `set_thresholds`, `set_refresh_mask`, `set_poll_interval`, `pause_poll`, `resume_poll` |
+| `docker.command_executed` | `stop`, `kill`, `start`, `restart`, `pause`, `unpause`, `set_poll_interval`, `pause_poll`, `resume_poll` |
+| `systemd.command_executed` | `control`, `set_poll_interval`, `pause_poll`, `resume_poll` |
+| `screen.command_executed` | `set_poll_interval`, `pause_poll`, `resume_poll` |
+
+`docker.command_executed` also carries `id_or_name` (the target the user supplied) and `container_name` (the resolved name, if known). Both are `null` for poll-control actions.
  
