@@ -138,7 +138,7 @@ Content-Type: application/json
  
 ---
  
-## Webhook Events
+## Events
  
 | Event | Description | Key `data` fields |
 | --- | --- | --- |
