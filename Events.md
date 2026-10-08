@@ -26,6 +26,15 @@ This page documents every event Knightwatch can emit. It's the shared reference 
 | `process.root_exited` | Root process exited |
 | `process.work_complete` | Work-done condition met |
 | `process.process_killed` | A process was killed via a kill or kill-tree command |
+| `process.command_executed` | A mutating command was run (process action or poll control) |
+
+## Screen Capture Events
+
+Requires `--allow-screen-commands`. Screen capture emits no events for the captures themselves, only for commands that control the capture loop.
+
+| Event | Description | Key `data` fields |
+| --- | --- | --- |
+| `screen.command_executed` | A poll-control command was run | `user`, `action`, `action_detail`, `success`, `error` |
  
 ## System Resources Events
  
@@ -40,6 +49,7 @@ Requires `--system-resources`.
 | `resources.disk_threshold_exceeded` | Disk crossed warning threshold | `mount_point`, `usage_percent`, `threshold` |
 | `resources.battery_low` | Battery charge below threshold | `charge_percent`, `threshold` |
 | `resources.battery_state_changed` | Battery state changed | `state` |
+| `resources.command_executed` | A mutating command was run (config change or poll control) | `user`, `action`, `action_detail`, `success`, `error` |
  
 ## Docker Events
  
@@ -54,6 +64,7 @@ Requires `--docker`.
 | `docker.container_health_changed` | A container's health status changed | `id`, `name`, `image`, `health`, `previous_health` |
 | `docker.container_oom_killed` | A container was killed by the OOM killer | `id`, `name` |
 | `docker.container_action_result` | Result of a stop/kill/start/restart/pause/unpause command | `id`, `name`, `action`, `success` |
+| `docker.command_executed` | A mutating command was run (container action or poll control) | `user`, `action`, `action_detail`, `id_or_name`, `container_name`, `success`, `error` |
  
 ## Systemd Events
  
@@ -67,4 +78,5 @@ Requires `--systemd` (Linux only).
 | `systemd.unit_recovered` | A previously failed unit recovered | `unit_name` |
 | `systemd.unit_appeared` | A new unit became visible | `unit_name`, `active_state`, `sub_state`, `description` |
 | `systemd.unit_disappeared` | A unit is no longer present | `unit_name` |
+| `systemd.command_executed` | A mutating command was run (unit control or poll control) | `user`, `action`, `action_detail`, `success`, `error` |
  
