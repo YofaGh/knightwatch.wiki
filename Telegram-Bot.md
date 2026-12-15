@@ -1,66 +1,76 @@
 # Telegram Bot
 
-Knightwatch includes a Telegram bot for remote monitoring and alerting without opening the web dashboard.
+Knightwatch can run a Telegram bot that answers commands, offers button menus and posts every event to you.
+
+```bash
+knightwatch --telegram --system-resources
+```
 
 ## Setup
 
-Store your bot token in persistent config:
+1. Create a bot with [@BotFather](https://t.me/BotFather) (`/newbot`) and copy its token.
+2. Store the token:
+
+   ```bash
+   knightwatch config set telegram-token <TOKEN>
+   knightwatch config get telegram-token        # check it
+   knightwatch config set telegram-token --clear  # remove it
+   ```
+
+3. Start Knightwatch with `--telegram` (add `--enable-auth` to keep reads private — see [Access](#access)).
+4. Open your bot in Telegram and send `/start`.
+
+## Linking your account
+
+Control actions need a Knightwatch user linked to your chat. See [Authentication](Authentication) for creating users.
 
 ```bash
-knightwatch config set telegram-token <YOUR_BOT_TOKEN>
+knightwatch users token alice      # prints a 6–8 digit one-time token
 ```
 
-Clear it if needed:
+In Telegram, send `/auth` (or tap **🔑 Authenticate**), then send the token. The token works once, and the same kind of token links Slack. The link is saved in `users.json`, so the chat stays linked across restarts. Too many wrong tokens lock the chat out for a while.
 
-```bash
-knightwatch config set telegram-token --clear
-```
+## Commands
 
-Verify it was saved:
+| Command | What it does |
+| --- | --- |
+| `/start` | Show the main menu and subscribe this chat to events |
+| `/menu` | Show the main menu |
+| `/help` | What the bot can do |
+| `/auth` | [Link](#linking-your-account) this chat |
+| `/screenshot` | Screenshots of every monitor |
+| `/process` | The tracked process trees |
+| `/topprocesses` | Top processes |
+| `/systemsnapshot` | A full system resources snapshot |
+| `/systemalarms` | Active resource alarms |
+| `/stopknightwatch` | Shut Knightwatch down (needs `--enable-shutdown`) |
 
-```bash
-knightwatch config get telegram-token
-```
+## Menus
 
-## Enabling
+The main menu keyboard reaches everything else:
 
-Pass the `--telegram` flag at runtime:
+| Menu | Contents |
+| --- | --- |
+| Screenshot, Process, System Resources, System Alarms | The same as the commands above |
+| Top Processes | Sorted by CPU, memory or disk, with kill, kill-tree, track and untrack buttons |
+| Systemd | Overview, failed units, and unit status lookup with start, stop, restart and reload buttons |
+| Docker | Containers, top containers by CPU or memory, with start, stop, restart, kill, pause and unpause buttons |
+| Settings | Threshold and refresh-mask presets |
+| Polling | Pause, resume and set the interval of each monitor |
 
-```bash
-knightwatch --pid <PID> --telegram
-```
+Menus only show monitors that are on, and control buttons only work when their `--allow-*-commands` flag is set. See [Configuration → Commands](Configuration#commands).
+
+## Access
+
+| Action | Without `--enable-auth` | With `--enable-auth` |
+| --- | --- | --- |
+| Reads (commands, menus) | Anyone who finds the bot | Linked chats |
+| Event notifications | Any chat that sent `/start` | Linked chats |
+| Control (buttons that change something) | Linked chats | Linked chats |
+| `/stopknightwatch` | Linked chats, with `--enable-shutdown` | Linked chats, with `--enable-shutdown` |
+
+Knightwatch logs a warning at startup when the bot runs without `--enable-auth`.
 
 ## Notifications
 
-The bot sends push notifications for all process events when tracking at least one process:
-
-- 🟢 **Initial snapshot** — root and children when tracking begins
-- 🆕 **Children appeared** — new child processes detected
-- 🔴 **Children exited** — specific child PIDs exited
-- ✅ **All children gone** — all child processes have exited
-- 💀 **Root process exited** — the root process itself has stopped
-
-When `--system-resources` is enabled:
-
-- ⚠️ **CPU threshold exceeded** — aggregate CPU usage above 90%
-- ⚠️ **Memory threshold exceeded** — memory usage above 90%
-- ⚠️ **Disk threshold exceeded** — a mount point usage above 90%
-- 🔋 **Battery low** — charge below 15% while discharging
-- 🔌 **Battery state changed** — plugged in, unplugged, or full
-
-When `--docker` is enabled:
-- 🐳 **Docker started** — initial container list and count on startup
-- 🆕 **Containers appeared** — new containers detected
-- 👻 **Containers disappeared** — containers no longer visible to the tracker
-- 🔄 **Container status changed** — previous and current status for a container
-- 🏥 **Container health changed** — previous and current health state for a container
-- 💥 **Container OOM killed** — a container was terminated by the out-of-memory killer
-- ✅ / ❌ **Container action result** — success or failure of a command (stop, kill, start, restart, pause, unpause)
-
-
-When `--systemd` is enabled:
-
-- 🔴 **Unit failed** — a unit transitioned to `failed`
-- 🟢 **Unit recovered** — a previously failed unit is active again
-- 🆕 **Unit appeared** — a new unit became visible to systemd
-- 💨 **Unit disappeared** — a tracked unit is no longer present
+Every [event](Events) except [tick events](Events#tick-events) is posted as a formatted message to every recipient in the table above. A chat that blocks the bot or no longer exists is dropped.

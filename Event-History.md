@@ -1,65 +1,44 @@
 # Event History
 
-Knightwatch persists the events emitted by its monitors to disk, so you can look back at what happened while nobody was watching. Useful for post-mortems, auditing, and catching up after a disconnect.
+Knightwatch saves the events its monitors emit to disk, so you can look back at what happened while nobody was watching — for post-mortems, audits, or catching up after a disconnect.
 
+There is no flag: history records as soon as any monitor is on. [Tick events](Events#tick-events) are not saved, so the log only holds real changes.
 
-```bash
-knightwatch --pid <PID> --system-resources --systemd --docker
-```
+## Log files
 
-If no monitor is enabled, there is nothing to record and the logger does not start.
-
-### What Gets Recorded
-
-Events from every enabled monitor are written to the same log:
-
-- Screen capture
-- Process tracker
-- System resources
-- Systemd
-- Docker tracker
-
-Periodic tick events are **not** stored, so the log only contains meaningful changes. See [Events](Events) for the full list of events and their `data` fields.
-
-## Log Files
-
-Events are written to the Knightwatch logs directory as one file per day, named by the event's date (the first 10 characters of its RFC 3339 timestamp):
+Events go to the `logs` folder in Knightwatch's data directory (see [file locations](Configuration#file-locations)), one file per UTC day:
 
 ```
 knightwatch-events-2025-01-01.log
 knightwatch-events-2025-01-02.log
 ```
 
-Each line is a single JSON event (a `StoredEvent`, which includes a `timestamp`), appended as it happens.
+Each line is one JSON event:
 
-Lines that cannot be parsed are skipped when reading, so a partially written or corrupted line never breaks a query.
+```json
+{"event":"docker.container_oom_killed","timestamp":"2025-01-01T12:00:00Z","source":"DockerTracker","data":{"id":"c601…","name":"web"}}
+```
+
+This is the [event payload](Events#payload) without `version`, plus `source`. Lines that can't be parsed are skipped when reading, so a half-written line never breaks a query.
 
 ## Retention
 
-Daily files older than **30 days** are deleted automatically. Pruning runs once at startup and then every 24 hours. Files whose names don't match the `knightwatch-events-YYYY-MM-DD.log` pattern are never touched.
+Files older than **30 days** are deleted at startup and then every 24 hours. Files whose names don't match `knightwatch-events-YYYY-MM-DD.log` are never touched. The retention period is fixed.
 
-The retention period is currently fixed and not configurable.
+## Querying
 
-## Querying History
+Query history with [`GET /api/history`](API-Reference#get-apihistory), the socket `History` query, the [dashboard](Dashboard) or the [TUI](Knightwatch-tui)'s Events page. All parameters are optional:
 
-History queries accept the following parameters, all optional:
+| Parameter | Meaning |
+| --- | --- |
+| `since` | Only events at or after this RFC 3339 time |
+| `until` | Only events at or before this RFC 3339 time |
+| `event` | Only this event name, e.g. `systemd.unit_failed` |
+| `source` | Only this monitor: `ScreenCapture`, `ProcessTracker`, `SystemResources`, `Systemd`, `DockerTracker` |
+| `limit` | At most this many events |
 
-| Parameter | Description                                                          |
-| --------- | -------------------------------------------------------------------- |
-| `since`   | Only return events at or after this RFC 3339 timestamp               |
-| `until`   | Only return events at or before this RFC 3339 timestamp              |
-| `limit`   | Maximum number of events to return                                   |
+Results come back **oldest first**. With a `limit`, you get the **newest** `limit` matches in the window, still oldest first. Without `until`, the server reads files newest-first and stops once it has enough, so "the latest N events" stays fast.
 
-Additional filters supported by the query are applied to each event after the time range.
+Time bounds first pick which daily files to read, then filter events inside them. A narrow window is cheap; an unbounded query reads every kept file. If the log folder doesn't exist yet, the result is empty.
 
-Results are returned **oldest to newest**.
-
-### Limit Behavior
-
-When `limit` is set, you always get the **most recent** `limit` matching events in the requested window, still ordered oldest to newest. Without `until`, Knightwatch reads files newest-first and stops as soon as it has enough events, so "latest N events" queries stay fast.
-
-If the log directory doesn't exist yet, the result is simply empty.
-
-### Granularity
-
-Time-range filtering first narrows down which daily files are read (by date), then filters individual events. Querying a narrow window is cheap, while an unbounded query reads every retained file.
+The [dashboard](Dashboard#events)'s Events page can also download results as JSON or CSV, and open a downloaded file again.

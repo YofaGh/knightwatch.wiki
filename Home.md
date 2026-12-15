@@ -1,51 +1,56 @@
 # Knightwatch Wiki
 
-Welcome to the Knightwatch documentation. Knightwatch is a lightweight, real-time browser-based dashboard for monitoring system performance, live screenshots, and process activity on a remote or local machine.
+Knightwatch is a lightweight, real-time monitor for a local or remote machine. One Rust server collects the data; you read it and act on it through a web dashboard, terminal clients, an HTTP API, sockets, webhooks, and Telegram or Slack.
 
-For installation and basic usage, see the [README](https://github.com/YofaGh/knightwatch#readme).
+New here? Install it from the [README](https://github.com/YofaGh/knightwatch#installation), then read [Configuration](Configuration).
 
----
+## How it fits together
+
+```
+ Monitors     Screen Capture · Process Tracker · System Resources · Systemd · Docker
+                                     │
+                         snapshots (query) + events (push)
+                                     │
+ Ways out     REST API · SSE · TCP/WebSocket · Webhooks · Telegram · Slack · History log
+                                     │
+ Clients            Dashboard  ·  kwtui (TUI)  ·  kwctl (CLI)  ·  your own code
+```
+
+- Every monitor is off until you turn it on. Screen capture is the exception: it runs unless you pass `--blind`.
+- Each monitor keeps a **snapshot** of its current state, which you query, and emits **events** when something changes, which are pushed to you. One [event catalogue](Events) is shared by every way out.
+- Commands that change anything (kill a process, restart a container, …) are off until you allow them, and always need a login. See [Authentication](Authentication).
 
 ## Pages
 
-### 🔌 [API Reference](API-Reference)
-Complete reference for all HTTP endpoints exposed by the Knightwatch server, including request formats and response shapes for every route.
- 
-### 🔍 [Process Tracker](Process-Tracker)
-How to track root processes and their child trees, the work-done detection mechanic, available endpoints, and the webhook and Telegram events it emits.
+### Getting started
+| Page | What's in it |
+| --- | --- |
+| [Configuration](Configuration) | Every server flag, the `config` subcommand, and where files live |
+| [Authentication](Authentication) | Users, logins, sessions, link tokens, and what needs a login |
 
-### 🖥️ [Screen Capture](Screen-Capture)
-How live screenshots work, how to disable them with `--blind`, available endpoints, and the poll-control commands and webhook event for the capture loop.
+### Monitors
+| Page | What's in it |
+| --- | --- |
+| [Screen Capture](Screen-Capture) | Screenshots of every monitor, and pacing the capture loop |
+| [Process Tracker](Process-Tracker) | Root processes and their child trees, top processes, signals and kills |
+| [System Resources](System-Resources-Monitor) | CPU, memory, disks, networks, GPUs, battery, thermals, health and alarms |
+| [Systemd](Systemd-Monitor) | Unit states and unit control (Linux only) |
+| [Docker](Docker-Tracker) | Containers, their health and resource use, and container control |
 
-### 📊 [System Resources Monitor](System-Resources-Monitor)
-How to enable hardware telemetry (CPU, memory, disks, network, battery, thermals), default alert thresholds, available endpoints, and the webhook and Telegram events it emits.
+### Interfaces
+| Page | What's in it |
+| --- | --- |
+| [API Reference](API-Reference) | Every HTTP endpoint with request and response shapes |
+| [Events](Events) | The event catalogue shared by SSE, sockets, webhooks, bots and history |
+| [Event History](Event-History) | How events are stored on disk and queried later |
+| [Socket](Socket) | The TCP and WebSocket protocol |
+| [Webhooks](Webhooks) | Posting events to your own URLs |
 
-### ⚙️ [Systemd Monitor](Systemd-Monitor)
-Linux-only unit tracking via D-Bus. Covers available endpoints, webhook events, and Telegram notifications for unit state changes.
-
-### 🐳 [Docker Tracker](Docker-Tracker)
-How to enable Docker container monitoring, available endpoints, container command endpoints, and the webhook and Telegram events it emits.
-
-### 🕑 [Event History](Event-History)
-How Knightwatch persists events to daily log files, the 30-day retention, and how to query past events by time range and limit.
-
-### 🔗 [Socket](Socket)
-Persistent TCP and WebSocket interface with length-prefixed JSON messages, covering the handshake, authentication, queries, commands, and live event delivery.
-
-### 🤖 [Telegram Bot](Telegram-Bot)
-How to set up and enable the Telegram bot, and a full list of push notifications it sends for sub-system events.
-
-### 🪝 [Webhooks](Webhooks)
-Payload format, retry behavior, and delivery of all events emitted by the sub-systems.
-
-### 🔒 [Authentication](Authentication)
-How to enable API authentication and manage users — adding, removing, listing, and linking Telegram accounts.
-
-### 💾 [Persistent Configuration](Persistent-Configuration)
-How to store and manage settings (Telegram token, webhook URLs) using the `config` subcommand so they persist across runs.
-
-### ⚙️ [Runtime Defaults](Runtime-Defaults)
-How to persist CLI flag defaults to a file so they apply automatically when running as a service, and how to override them at runtime.
-
-### ⚙️ [Events](Events)
-Events sent by API and Webhook.
+### Clients and bots
+| Page | What's in it |
+| --- | --- |
+| [Dashboard](Dashboard) | The built-in web UI |
+| [TUI (`kwtui`)](Knightwatch-tui) | The full-screen terminal dashboard and its keys |
+| [CLI (`kwctl`)](Knightwatch-cli) | One-shot commands, live events and the interactive shell |
+| [Telegram Bot](Telegram-Bot) | Setup, menus, commands and notifications |
+| [Slack Bot](Slack-Bot) | Setup, `/kw` commands and notifications |

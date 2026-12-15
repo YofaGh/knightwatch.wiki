@@ -1,159 +1,145 @@
 # Socket
 
-Knightwatch can expose a persistent, bidirectional socket interface alongside the HTTP API. Clients connect over **raw TCP** or **WebSocket**, exchange length-prefixed JSON messages, and can run queries, send commands, and receive live events over a single connection.
+Besides HTTP, Knightwatch offers a persistent, two-way socket over **raw TCP** or **WebSocket**. One connection can log in, run queries and commands, and receive live events.
 
-Both transports are disabled by default and can be enabled independently.
-
-## Usage
+Both are off by default and independent of each other and of the HTTP API (they work with `--no-api`).
 
 ```bash
-# Enable the TCP socket
-knightwatch --system-resources --tcp-socket
-
-# Enable the WebSocket server
-knightwatch --system-resources --ws-socket
-
-# Enable both, with custom bind addresses
-knightwatch --pid <PID> --tcp-socket --tcp-host 127.0.0.1 --tcp-port 9000 --ws-socket --ws-host 127.0.0.1 --ws-port 9001
+knightwatch --system-resources --tcp-socket                 # TCP on 127.0.0.1:8084
+knightwatch --system-resources --ws-socket                  # WebSocket on 127.0.0.1:8085
+knightwatch --pid <PID> --tcp-socket --tcp-port 9000 --ws-socket --ws-port 9001
 ```
 
-| Flag              | Description                              |
-| ----------------- | ---------------------------------------- |
-| `--tcp-socket`    | Enable the TCP socket server             |
-| `--tcp-host <H>`  | Host address for the TCP socket server   |
-| `--tcp-port <P>`  | Port for the TCP socket server           |
-| `--ws-socket`     | Enable the WebSocket server              |
-| `--ws-host <H>`   | Host address for the WebSocket server    |
-| `--ws-port <P>`   | Port for the WebSocket server            |
+See [Configuration → Network](Configuration#network) for the host and port flags. Traffic is **not encrypted**; on untrusted networks, keep it on localhost, use `--enable-auth`, and put it behind a TLS proxy or VPN.
 
-> The socket servers do not depend on the HTTP API. They can run alongside it, or with `--no-api`.
+The Rust client in `kw-clients` (`SocketClient`) implements everything on this page. All message types live in `kw_types::socket`.
 
-## Wire Protocol
+## Wire format
 
-Every message is a JSON-serialized `SocketMessage`, framed as:
+Every message is a **frame**: a 4-byte big-endian length, then that many bytes of UTF-8 JSON.
 
 ```
-+----------------------+---------------------------+
-| length (4 bytes, BE) | JSON payload (length bytes)|
-+----------------------+---------------------------+
++-----------------------+------------------------------+
+| length (u32, BE)      | JSON body (length bytes)     |
++-----------------------+------------------------------+
 ```
 
-- `length` is an unsigned 32-bit integer in **big-endian** byte order and covers only the JSON payload.
-- The payload is UTF-8 JSON. Message and payload types are defined in the `kw_types::socket` module (`SocketMessage`, `SocketAction`, `SocketQuery`, `SocketCommand`, and their response types).
+The body is a `Frame` envelope:
+
+```json
+{ "id": 7, "message": { "Query": { "query": "SystemSnapshot" } } }
+```
+
+- `id` is chosen by the client. The server copies it onto the reply, so you can match replies to requests. Pushes the server sends on its own (events, `LoggedOut` when your user is removed) have `"id": null`.
+- `message` is a `SocketMessage`, serialized with serde's default enum format: a bare string for unit variants (`"Handshake"`), or `{ "Variant": { …fields } }`.
+- Frames larger than **16 MiB** are refused and the connection is closed.
 
 ### WebSocket
 
-The WebSocket transport carries the **same framing** inside **binary** WebSocket messages. The server treats the WebSocket as a byte stream, so a client should:
+The WebSocket carries the **same frames** inside **binary** messages. Treat it as a byte stream: one frame may arrive split across several WebSocket messages, so buffer and reassemble using the length prefix. Text messages are not supported.
 
-- Send each frame (4-byte length + JSON) as a binary message.
-- When reading, buffer incoming binary messages and reassemble frames using the length prefix. A single frame may be split across several WebSocket messages (the server writes the length prefix and the payload separately).
+## Connecting
 
-Text messages are not supported.
+1. The server sends `Handshake`.
+2. The client answers `HandshakeResponse`. Anything else closes the connection.
+3. The client may now send messages.
 
-### Handshake
+## Client messages
 
-Immediately after connecting, the server sends a `Handshake` message. The client must reply with `HandshakeResponse`. Any other reply closes the connection. Only after the handshake completes is the client registered and able to send messages.
+| Message | Purpose |
+| --- | --- |
+| `Action { action }` | Session operations: log in, log out, shut down, event preferences |
+| `Query { query }` | Read state |
+| `Command { command }` | Change state |
 
-## Message Types
+## Server messages
 
-Messages sent by the client:
-
-| Message    | Purpose                                                          |
-| ---------- | ---------------------------------------------------------------- |
-| `Action`   | Session-level operations: login, logout, shutdown, preferences   |
-| `Query`    | Read-only requests for state                                     |
-| `Command`  | State-changing operations (kill, track, control units, ...)      |
-
-Messages sent by the server:
-
-| Message                   | Meaning                                                           |
-| ------------------------- | ----------------------------------------------------------------- |
-| `QueryResponse`           | Result of a `Query`                                               |
-| `CommandResponse`         | Result of a `Command`, with `success`, optional `err`, and details|
-| `Event`                   | A live event pushed from a subsystem                              |
-| `AuthenticationSucceed`   | Login accepted                                                    |
-| `AuthenticationFailed`    | Login rejected (reason: wrong credentials)                        |
-| `AlreadyAuthenticated`    | Login attempted on an authenticated connection                    |
-| `Unauthorized`            | The request requires authentication                               |
-| `ShuttingDown`            | Shutdown accepted                                                 |
-| `ShutdownNotEnabled`      | Server was not started with `--enable-shutdown`                   |
-| `SetEventPreferences`     | Acknowledges updated event preferences                            |
+| Message | Meaning |
+| --- | --- |
+| `QueryResponse { response }` | The answer to a query |
+| `CommandResponse { success, err, response }` | The result of a command |
+| `Event { event }` | A live [event](Events) |
+| `AuthenticationSucceed` | Login accepted |
+| `AuthenticationFailed { reason }` | Login refused: `WrongCredentials`, `TooManyAttempts` or `InternalServerError` |
+| `AlreadyAuthenticated` | This connection is already logged in |
+| `LoggedOut` | Logged out — in reply to `Logout`, or pushed when your user is removed from `users.json` |
+| `NotLoggedIn` | `Logout` on a connection that wasn't logged in |
+| `Unauthorized` | This request needs a login |
+| `ShuttingDown` | Shutdown accepted |
+| `ShutdownNotEnabled` | The server wasn't started with `--enable-shutdown` |
+| `SetEventPreferences` | Event preferences updated |
+| `InvalidMessage` | The frame could not be understood |
 
 ## Authentication
 
-Authentication uses the same users as the HTTP API (see [Authentication](Authentication)). Send a `Login` action with `username` and `password`.
+The socket uses the same users as everything else. See [Authentication](Authentication).
 
-| Operation                  | Requirement                                                  |
-| -------------------------- | ------------------------------------------------------------ |
-| `Info` query               | Never requires authentication                                |
-| Other queries              | Authentication required only if `--enable-auth` is set       |
-| Commands                   | **Always** require authentication                            |
-| Events                     | Only delivered to authenticated clients                      |
-| `Shutdown` action          | Requires `--enable-shutdown`, plus authentication if `--enable-auth` is set |
+| Request | Needs |
+| --- | --- |
+| Actions, `Info` query | Nothing |
+| Other queries, events | A login, only with `--enable-auth` |
+| Commands | A login, always |
+| `Shutdown` action | `--enable-shutdown` and a login, always |
 
-Unauthorized requests receive an `Unauthorized` message. `Logout` clears the session on the connection.
+Failed logins count toward the same [5-per-15-minutes limit](Authentication#failed-logins) as HTTP.
 
 ## Actions
 
-| Action                                       | Description                                                     |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| `Login { username, password }`               | Authenticate the connection                                     |
-| `Logout`                                     | Clear authentication                                            |
-| `Shutdown`                                   | Shut down Knightwatch (requires `--enable-shutdown`)            |
-| `SetEventPreferences { events_enabled, ticks_enabled }` | Toggle event delivery for this connection. Both fields are optional; omitted fields stay unchanged |
+| Action | Description |
+| --- | --- |
+| `Login { username, password }` | Log the connection in |
+| `Logout` | Log it out |
+| `Shutdown` | Shut the server down |
+| `SetEventPreferences { events_enabled, ticks_enabled }` | Turn events or [tick events](Events#tick-events) on or off for this connection. Omitted fields stay as they are |
 
-By default a client has events **enabled** and tick events **disabled**.
+A new connection has events **on** and ticks **off**.
 
 ## Queries
 
-| Subsystem        | Queries                                                                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Common           | `Info`, `History`                                                                                                                    |
-| Screen Capture   | `Screenshots`, `ScreenCapturePollStatus`                                                                                             |
-| Process Tracker  | `RootPids`, `Root`, `Children`, `IsProcessDone`, `ProcessTree`, `AllProcessTrees`, `ProcessStatus`, `TopProcesses`, `ProcessTrackerPollStatus` |
-| System Resources | `SystemSnapshot`, `Cpu`, `Memory`, `Disks`, `Networks`, `Gpus`, `Battery`, `HostInfo`, `Temperatures`, `Alarms`, `Thresholds`, `RefreshMask`, `SystemResourcesPollStatus` |
-| Systemd          | `SystemdSnapshot`, `Unit`, `UnitsByActiveState`, `FailedUnits`, `SystemdPollStatus`                                                  |
-| Docker           | `ListContainers`, `Container`, `TopContainers`, `DockerTrackerPollStatus`                                                            |
+Each is answered with the `QueryResponse` variant of the same name. The data matches the [HTTP endpoint](API-Reference) for the same thing.
 
-Each query is answered with a `QueryResponse` of the matching variant.
+| Monitor | Queries |
+| --- | --- |
+| Common | `Info`, `History` (same filters as [`/api/history`](Event-History#querying)) |
+| Screen Capture | `Screenshots`, `ScreenCapturePollStatus` |
+| Process Tracker | `RootPids`, `Root`, `Children`, `IsProcessDone`, `ProcessTree`, `AllProcessTrees`, `ProcessStatus`, `TopProcesses`, `ProcessTrackerPollStatus` |
+| System Resources | `SystemSnapshot`, `Cpu`, `Memory`, `Disks`, `Networks`, `Gpus`, `Battery`, `HostInfo`, `Temperatures`, `Alarms`, `Thresholds`, `RefreshMask`, `SystemResourcesPollStatus` |
+| Systemd | `SystemdSnapshot`, `Unit`, `UnitsByActiveState`, `FailedUnits`, `SystemdPollStatus` |
+| Docker | `ListContainers`, `Container`, `TopContainers`, `DockerTrackerPollStatus` |
 
 ## Commands
 
-All commands require authentication and are answered with a `CommandResponse`.
+Each is answered with a `CommandResponse`. A command only works when its `--allow-*-commands` flag is on.
 
-| Subsystem        | Commands                                                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Screen Capture   | `ScreenCapturePollInterval`, `ScreenCapturePollPause`, `ScreenCapturePollResume`                                      |
-| Process Tracker  | `KillProcess`, `KillTree`, `TrackPid`, `UntrackPid`, `ProcessTrackerPollInterval`, `ProcessTrackerPollPause`, `ProcessTrackerPollResume` |
+| Monitor | Commands |
+| --- | --- |
+| Screen Capture | `ScreenCapturePollInterval`, `ScreenCapturePollPause`, `ScreenCapturePollResume` |
+| Process Tracker | `KillProcess`, `KillTree`, `TrackPid`, `UntrackPid`, `ProcessTrackerPollInterval`, `ProcessTrackerPollPause`, `ProcessTrackerPollResume` |
 | System Resources | `SetThresholds`, `SetRefreshMask`, `SystemResourcesPollInterval`, `SystemResourcesPollPause`, `SystemResourcesPollResume` |
-| Systemd          | `ControlUnit`, `SystemdPollInterval`, `SystemdPollPause`, `SystemdPollResume`                                         |
-| Docker           | `StopContainer`, `KillContainer`, `StartContainer`, `RestartContainer`, `PauseContainer`, `UnpauseContainer`, `DockerTrackerPollInterval`, `DockerTrackerPollPause`, `DockerTrackerPollResume` |
+| Systemd | `ControlUnit`, `SystemdPollInterval`, `SystemdPollPause`, `SystemdPollResume` |
+| Docker | `StopContainer`, `KillContainer`, `StartContainer`, `RestartContainer`, `PauseContainer`, `UnpauseContainer`, `DockerTrackerPollInterval`, `DockerTrackerPollPause`, `DockerTrackerPollResume` |
 
 ## Events
 
-Authenticated clients receive the same events as the [SSE streams](API-Reference#sse-streams) and [Webhooks](Webhooks), wrapped in an `Event` message. See [Events](Events) for the full list.
+Every connection with events on receives every event from every running monitor, wrapped in `Event`. With `--enable-auth`, only logged-in connections receive them. See [Events](Events).
 
-- Events from all enabled subsystems (screen capture, process tracker, system resources, systemd, Docker) are broadcast to every connected client with events enabled.
-- Tick events are only sent to clients that have enabled them via `SetEventPreferences { ticks_enabled: true }`.
-
-## Example Session
+## Example session
 
 ```
-server -> Handshake
-client -> HandshakeResponse
-client -> Action(Login { username, password })
-server -> AuthenticationSucceed
-client -> Query(SystemSnapshot)
-server -> QueryResponse(SystemSnapshot { ... })
-client -> Action(SetEventPreferences { ticks_enabled: true })
-server -> SetEventPreferences
-server -> Event { ... }      (pushed whenever something happens)
-client -> Command(TrackPid { pid: 1234 })
-server -> CommandResponse { success: true, ... }
+server → Handshake
+client → HandshakeResponse
+client → {id: 1} Action(Login { username, password })
+server → {id: 1} AuthenticationSucceed
+client → {id: 2} Query(SystemSnapshot)
+server → {id: 2} QueryResponse(SystemSnapshot { … })
+client → {id: 3} Action(SetEventPreferences { ticks_enabled: true })
+server → {id: 3} SetEventPreferences
+server → {id: null} Event { … }        (whenever something happens)
+client → {id: 4} Command(TrackPid { pid: 1234 })
+server → {id: 4} CommandResponse { success: true, … }
 ```
 
 ## Notes
 
-- A connection is dropped if a read or write fails; the server then closes both halves of the stream (waiting up to 5 seconds for in-flight tasks).
-- Outgoing messages are queued per client, so slow clients do not block the server's processing of other clients' requests, although event broadcasts wait for each delivery to complete.
-- Exposing the socket on `0.0.0.0` makes it reachable from the network. Traffic is **not encrypted**; use `--enable-auth`, bind to `127.0.0.1`, or place it behind a TLS-terminating proxy or VPN.
+- Each client has its own outgoing queue, so a slow client doesn't hold up others. If a client's queue is full, events for it are dropped.
+- If a read or write fails, the connection is closed.
