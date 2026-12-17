@@ -49,6 +49,12 @@ kwctl watch resources --ticks
 
 Prints [events](Events) as they happen, until Ctrl+C. `--ticks` includes [tick events](Events#tick-events).
 
+## Updating
+
+`kwctl update` downloads the latest kwctl release, checks it against the release's `.sha256`, and replaces the binary. It also works inside interactive mode. Homebrew installs are refused with a hint to run `brew upgrade YofaGh/tap/knightwatch-cli`.
+
+At most once a day kwctl checks GitHub in the background while a command runs, and prints one line to stderr when a newer kwctl is out. It stays quiet when stderr isn't a terminal (scripts, pipes) and never installs on its own. Set `KW_NO_UPDATE_CHECK` to turn the check off.
+
 ## Commands
 
 Each command maps to one [API endpoint](API-Reference). A command that belongs to a monitor fails if the monitor is off, and control commands fail unless their `--allow-*-commands` flag is on (see [Configuration → Commands](Configuration#commands)). `kwctl <command> --help` shows every argument.
@@ -62,6 +68,7 @@ Each command maps to one [API endpoint](API-Reference). A command that belongs t
 | `shutdown` | Stop the server (needs `--enable-shutdown`) |
 | `login -u <user> -p <password>` | Sign in and print the token |
 | `logout` | End the session |
+| `update` | Update kwctl itself to the latest release (not the server) |
 
 ### Screen capture
 

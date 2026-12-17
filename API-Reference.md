@@ -28,6 +28,7 @@ Contents: [Conventions](#conventions) · [General](#general) · [Authentication]
 | `GET /api/health` | Status, version and uptime. Never needs a login |
 | `GET /api/info` | Which monitors and commands are on. Never needs a login |
 | `POST /api/shutdown` | Shut the server down. Needs `--enable-shutdown` and a login |
+| `GET /api/update` | Running version and newest release. Never needs a login. See [Updates](#updates) |
 
 ### `GET /api/health`
 
@@ -64,6 +65,25 @@ Clients use this to decide what to show. The `allow_*` fields are `true` only wh
   "allow_docker_commands": false
 }
 ```
+
+## Updates
+
+| Endpoint | Body | Description |
+| --- | --- | --- |
+| `GET /api/update` | — | Version status, below. Never needs a login |
+| `POST /api/update` | — | Install the newest release, like `knightwatch update`. Needs a login. `200` with a message; `409` while an update is already running; `500` with the reason |
+| `PUT /api/update/check` | `{ "enabled": false }` | Turn the daily update check on or off and save it to `config.json`. Needs a login. `204` |
+
+```json
+{
+  "current": "2.0.0",
+  "latest": "2.1.0",
+  "installed": null,
+  "check_enabled": true
+}
+```
+
+`latest` is the newest release found by the last check, or `null` when none is newer or the check hasn't run. `installed` is the version put on disk by `POST /api/update` since the server started; it runs after a restart. An install keeps going if the request times out (`408`); read `GET /api/update` to see when it is done.
 
 ## Authentication
 

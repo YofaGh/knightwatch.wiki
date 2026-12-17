@@ -17,8 +17,11 @@ KW_URL=http://192.168.1.10:8083 kwtui
 | --- | --- | --- |
 | `KW_URL` | The server address shown on the connect screen | `http://127.0.0.1:8083` |
 | `KW_TOKEN` | A session token from `kwctl login` or `POST /api/login` | none |
+| `KW_NO_UPDATE_CHECK` | Set to anything to skip the update check at startup | unset |
 
-`kwtui` opens on a **connect** screen with the URL filled in: edit it if needed and press Enter. The only command-line flag is `--version` (`-V`).
+`kwtui` opens on a **connect** screen with the URL filled in: edit it if needed and press Enter. Besides `--version` (`-V`), `kwtui update` updates kwtui itself to the latest release (checked against the release's `.sha256`) and exits; it doesn't update the server. Homebrew installs are refused with a hint to run `brew upgrade YofaGh/tap/knightwatch-tui`.
+
+At startup kwtui checks GitHub once for a newer kwtui. When there is one, the top line shows `kwtui 2.1.0 available` and the Settings page's **Update kwtui** row shows both versions. Nothing is installed until you ask.
 
 If the server runs with `--enable-auth`, a **sign-in** screen follows. Without it you can browse straight away, and sign in later with Ctrl+L when you want to run a command (commands always need a login — see [Authentication](Authentication)). If your session expires, the sign-in screen comes back.
 
@@ -104,7 +107,7 @@ In an open item, pick an action with ↑ ↓ and Enter, or press its letter. Sto
 | ↑ ↓, `j` `k`, PgUp, PgDn | Move |
 | Space | Pause or resume a monitor, or toggle a refresh-mask item |
 | `+` `-` | Change a poll interval by 500 ms |
-| Enter | Edit a threshold, sign in or out, or shut down |
+| Enter | Edit a threshold, sign in or out, shut down, or update kwtui |
 | Esc | Cancel a threshold edit |
 
-Changing settings needs a login and the monitor's `--allow-*-commands` flag (see [Configuration → Commands](Configuration#commands)); shutdown needs `--enable-shutdown`.
+Changing settings needs a login and the monitor's `--allow-*-commands` flag (see [Configuration → Commands](Configuration#commands)); shutdown needs `--enable-shutdown`. **Update kwtui** needs nothing; restart kwtui afterwards to run the new version.

@@ -3,7 +3,7 @@
 Knightwatch is configured in three places:
 
 1. **Flags** on the command line — what runs, where it listens, what is allowed.
-2. **Stored settings** (`knightwatch config …`) — bot tokens and webhook URLs, kept between runs.
+2. **Stored settings** (`knightwatch config …`) — bot tokens, webhook URLs and the update check, kept between runs.
 3. **Users** (`knightwatch users …`) — who can log in. See [Authentication](Authentication).
 
 ## Server flags
@@ -93,6 +93,7 @@ RUST_LOG=debug knightwatch --pid <PID>
 | `slack-bot-token` | [Slack bot](Slack-Bot) (`xoxb-…`) |
 | `slack-app-token` | [Slack bot](Slack-Bot) (`xapp-…`) |
 | `webhook-urls` | [Webhooks](Webhooks) |
+| `update-check` | [Updating](#updating) |
 
 **Tokens** (`telegram-token`, `slack-bot-token`, `slack-app-token`):
 
@@ -113,7 +114,26 @@ knightwatch config get webhook-urls
 
 Invalid URLs are refused when added. Stored URLs are merged with any `--webhook` flags at startup, without duplicates.
 
+**Update check** (on unless turned off):
+
+```bash
+knightwatch config set update-check false
+knightwatch config get update-check
+```
+
 > `config get` prints tokens in plain text. Don't run it where others can see your screen or logs.
+
+## Updating
+
+```bash
+knightwatch update
+```
+
+Downloads the latest release, checks it against the release's `.sha256`, and replaces the binary. On Linux, `kw-systemd-helper` is replaced too when it sits next to `knightwatch`. The new version runs after you restart knightwatch (or its service). If knightwatch is installed somewhere you can't write, the error says so; run it with `sudo`. Homebrew installs are refused with a hint to run `brew upgrade YofaGh/tap/knightwatch` instead.
+
+The same update can be started from the [dashboard](Dashboard#updates) by a signed-in user, which needs the server started with `--enable-auth` (or a command flag) so there is a login.
+
+While the server runs it checks GitHub once a day and, when a newer release is out, logs one line saying so. It never installs on its own. Turn the check off with `knightwatch config set update-check false` or from the dashboard's Settings page; a change from the dashboard takes effect at once. See [`/api/update`](API-Reference#updates).
 
 ## File locations
 

@@ -24,7 +24,16 @@ Pages for monitors that are off are hidden. Every page has its own link (for exa
 | **Workloads** | Containers, services and processes, with a detail view and actions for each | `--docker`, `--systemd`, or the [process tracker](Process-Tracker) |
 | **Screens** | Live screenshots of every monitor | not `--blind` |
 | **Events** | [Event history](Event-History) | |
-| **Settings** | Poll pause and interval per monitor, thresholds, refresh mask, sign in or out, shutdown | |
+| **Settings** | Poll pause and interval per monitor, thresholds, refresh mask, sign in or out, updates, shutdown | |
+
+### Updates
+
+The **Updates** panel on Settings shows the running knightwatch version and whether a newer release is out; the Settings link in the sidebar is marked when one is. Signed in, you can:
+
+- press **Update knightwatch** to install the newest release on the server's machine (as `knightwatch update` does), then restart knightwatch to run it;
+- turn **Check for updates automatically** on or off (saved as `update-check` in [`config.json`](Configuration#stored-settings)).
+
+Signed out, the panel says to sign in or run `knightwatch update` on the machine. If the server has no login at all (started without `--enable-auth` and without any command flag), it says updating from here needs `--enable-auth`.
 
 ### Workloads
 
