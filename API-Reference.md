@@ -72,7 +72,7 @@ Clients use this to decide what to show. The `allow_*` fields are `true` only wh
 | --- | --- | --- |
 | `GET /api/update` | — | Version status, below. Never needs a login |
 | `POST /api/update` | — | Install the newest release, like `knightwatch update`. Needs a login. `200` with a message; `409` while an update is already running; `500` with the reason |
-| `PUT /api/update/check` | `{ "enabled": false }` | Turn the daily update check on or off and save it to `config.json`. Needs a login. `204` |
+| `PUT /api/update/check` | `{ "enabled": false }` | Turn the daily update check on or off and save it to `update_check` in `config.toml`. Needs a login. `204` |
 
 ```json
 {

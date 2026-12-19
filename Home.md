@@ -25,7 +25,7 @@ New here? Install it from the [README](https://github.com/YofaGh/knightwatch#ins
 ### Getting started
 | Page | What's in it |
 | --- | --- |
-| [Configuration](Configuration) | Every server flag, the `config` subcommand, and where files live |
+| [Configuration](Configuration) | Every server flag, the config file, secrets, and where files live |
 | [Authentication](Authentication) | Users, logins, sessions, link tokens, and what needs a login |
 
 ### Monitors

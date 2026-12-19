@@ -31,7 +31,7 @@ Pages for monitors that are off are hidden. Every page has its own link (for exa
 The **Updates** panel on Settings shows the running knightwatch version and whether a newer release is out; the Settings link in the sidebar is marked when one is. Signed in, you can:
 
 - press **Update knightwatch** to install the newest release on the server's machine (as `knightwatch update` does), then restart knightwatch to run it;
-- turn **Check for updates automatically** on or off (saved as `update-check` in [`config.json`](Configuration#stored-settings)).
+- turn **Check for updates automatically** on or off (saved as `update_check` in [`config.toml`](Configuration#config-file)).
 
 Signed out, the panel says to sign in or run `knightwatch update` on the machine. If the server has no login at all (started without `--enable-auth` and without any command flag), it says updating from here needs `--enable-auth`.
 

@@ -17,7 +17,7 @@ knightwatch config set webhook-urls --add https://example.com/hook
 knightwatch --pid <PID> --with-webhook
 ```
 
-Stored URLs and `--webhook` URLs are merged without duplicates. See [Configuration](Configuration#stored-settings).
+Stored URLs and `--webhook` URLs are merged without duplicates. See [Configuration](Configuration#secrets).
 
 ## Delivery
 
