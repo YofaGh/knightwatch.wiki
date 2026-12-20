@@ -2,6 +2,7 @@
 
 **Getting started**
 - [Installation](https://github.com/YofaGh/knightwatch#installation)
+- [Docker Image](Docker-Image)
 - [Configuration](Configuration)
 - [Authentication](Authentication)
 

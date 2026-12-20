@@ -14,6 +14,8 @@ knightwatch --docker
 
 The user running Knightwatch needs access to the Docker socket (for example, membership in the `docker` group on Linux).
 
+This page is about Knightwatch watching your containers. To run Knightwatch itself in a container, see [Docker Image](Docker-Image).
+
 ## Reading
 
 See [API Reference → Docker](API-Reference#docker) for responses.

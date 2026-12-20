@@ -193,6 +193,8 @@ The same update can be started from the [dashboard](Dashboard#updates) by a sign
 
 While the server runs it checks GitHub once a day and, when a newer release is out, logs one line saying so. It never installs on its own. Turn the check off with `knightwatch config set update-check false` or from the dashboard's Settings page; a change from the dashboard takes effect at once. See [`/api/update`](API-Reference#updates).
 
+The [Docker image](Docker-Image#updating) has the updater turned off: `knightwatch update`, `config set update-check` and the dashboard refuse with "running in a container: pull a new image instead". Update it with `docker compose pull && docker compose up -d`.
+
 ## File locations
 
 Knightwatch keeps its files in your OS's standard per-user directories:
@@ -205,6 +207,8 @@ Knightwatch keeps its files in your OS's standard per-user directories:
 | Event history (`logs/`) | `~/.local/share/knightwatch/logs/` | `~/Library/Application Support/com.knightwatch/logs/` | `%LOCALAPPDATA%\knightwatch\data\logs\` |
 
 On Linux, `~/.config` is `$XDG_CONFIG_HOME` when that is set.
+
+In the [Docker image](Docker-Image), `config.toml` and `secrets.json` are in `/etc/knightwatch`, and `users.json` and `logs/` in `/var/lib/knightwatch`. The compose file mounts those as `./config` and `./data`.
 
 **Upgrading from `config.json`:** older versions kept everything in `config.json`. On first start the server moves its tokens and webhook URLs to `secrets.json` and, if the update check was off, writes `update_check = false` to `config.toml`, then deletes `config.json`. If that fails, `config.json` stays, its tokens are still used for that run, and the move is tried again next start. If `secrets.json` already exists, `config.json` is left alone with a warning.
 

@@ -26,6 +26,7 @@ New here? Install it from the [README](https://github.com/YofaGh/knightwatch#ins
 | Page | What's in it |
 | --- | --- |
 | [Configuration](Configuration) | Every server flag, the config file, secrets, and where files live |
+| [Docker Image](Docker-Image) | Running the server in Docker to monitor a Linux host |
 | [Authentication](Authentication) | Users, logins, sessions, link tokens, and what needs a login |
 
 ### Monitors

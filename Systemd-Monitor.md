@@ -46,6 +46,8 @@ Controlling units needs root, but Knightwatch runs as a normal user. The first t
 - The helper watches the server and exits (removing its socket) when the server dies.
 - You authenticate once per server run, at the polkit or sudo prompt. If you cancel it, unit commands return an error; the server keeps running.
 
+The [Docker image](Docker-Image) has no helper: the container already runs as root, so the server sends unit commands to systemd itself over the mounted D-Bus socket, with no polkit prompt.
+
 ## Events
 
 `systemd.initial_snapshot`, `systemd.tick`, `systemd.unit_failed`, `systemd.unit_recovered`, `systemd.unit_appeared`, `systemd.unit_disappeared`, `systemd.command_executed`. See [Events](Events#systemd) for their fields.
