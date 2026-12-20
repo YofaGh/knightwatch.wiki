@@ -9,8 +9,8 @@ The Knightwatch server is published as a Docker image, `yofagh/knightwatch`, for
 ```bash
 curl -LO https://raw.githubusercontent.com/YofaGh/knightwatch/master/docker-compose.yml
 mkdir -p config data
-docker run --rm --entrypoint cat yofagh/knightwatch \
-  /usr/share/knightwatch/config.example.toml > config/config.toml
+curl -L https://raw.githubusercontent.com/YofaGh/knightwatch/master/crates/knightwatch/config.example.toml \
+  -o config/config.toml
 ```
 
 Edit `config/config.toml` and turn on what to watch under `[trackers]` (`system_resources`, `top_processes`, `docker`, `systemd`). Then:
@@ -21,6 +21,14 @@ docker compose logs -f
 ```
 
 The dashboard is at `http://localhost:8083`. With no `config.toml` the server runs on the [defaults](Configuration#config-file).
+
+The example above is from the latest code. For an older, pinned image, copy the example that ships inside it instead:
+
+```bash
+docker create --name kw-example yofagh/knightwatch:2.3.0
+docker cp kw-example:/usr/share/knightwatch/config.example.toml config/config.toml
+docker rm kw-example
+```
 
 ## Settings
 
@@ -80,6 +88,7 @@ Tags: `latest` and each release version (for example `yofagh/knightwatch:2.3.0`)
 
 - **Systemd unit control** talks to systemd directly over the mounted D-Bus socket. There is no `kw-systemd-helper` and no polkit prompt; the container is already root.
 - **No screen capture.** The image is built without it.
+- **No shell.** The image is [distroless](https://github.com/GoogleContainerTools/distroless): just the server, glibc and CA certificates. `docker compose exec knightwatch knightwatch …` works; `exec … sh` doesn't.
 - **OS name** shows the image's (Debian), not the host's.
 - **Disks** show the container's view of the filesystems.
 - **Running as a non-root `user:`** is not supported.
