@@ -78,6 +78,7 @@ The mouse works too: click tabs, rows and monitors, and scroll lists. Press `?` 
 | `/` | Search; Enter keeps the filter, Esc clears it |
 | `f`, `u` | Services: filter by state, by type |
 | `t` | Processes: switch between Tracked and Top |
+| `w` | Tracked processes: track a process by its PID |
 | `c` `m` `d` | Top processes: sort by CPU, memory or disk |
 | `[` `]`, `0` | Top processes: fewer or more rows, or all |
 | Enter | Open the item |

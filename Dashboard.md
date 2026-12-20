@@ -41,7 +41,7 @@ Signed out, the panel says to sign in or run `knightwatch update` on the machine
 | --- | --- |
 | Containers | Start, stop, restart, kill, pause and unpause |
 | Services | Filter by state and type; start, stop, restart and reload units |
-| Processes | Tracked trees and top processes; open a process to signal it, kill its tree, or track and untrack it |
+| Processes | Tracked trees and top processes; open a process to signal it, kill its tree, or track and untrack it. The Tracked list also takes a PID to track any process |
 
 Actions only work when their `--allow-*-commands` flag is on (see [Configuration → Commands](Configuration#commands)), and kills ask for confirmation first.
 
