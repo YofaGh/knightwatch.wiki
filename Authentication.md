@@ -55,7 +55,7 @@ A session ends after `--session-idle-timeout-mins` minutes without a request (de
 
 ### Failed logins
 
-After **5** failed logins from one IP address, logins from that address are refused for **15 minutes** from the latest failure. The same limit applies to socket logins. Unknown usernames take as long to reject as wrong passwords, so they can't be told apart.
+After **5** failed logins from one IP address, logins from that address are refused for **15 minutes** from the latest failure. The same limit applies to socket logins. Behind a reverse proxy, set [`trusted_proxies`](Reverse-Proxy#trusted-proxies), or every visitor counts as one address. Unknown usernames take as long to reject as wrong passwords, so they can't be told apart.
 
 ## Linking Telegram and Slack
 

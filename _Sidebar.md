@@ -5,6 +5,7 @@
 - [Docker Image](Docker-Image)
 - [Configuration](Configuration)
 - [Authentication](Authentication)
+- [Reverse Proxy (HTTPS)](Reverse-Proxy)
 
 **Monitors**
 - [Screen Capture](Screen-Capture)

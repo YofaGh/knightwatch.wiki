@@ -10,7 +10,7 @@ knightwatch --system-resources --ws-socket                  # WebSocket on 127.0
 knightwatch --pid <PID> --tcp-socket --tcp-port 9000 --ws-socket --ws-port 9001
 ```
 
-See [Configuration → Network](Configuration#network) for the host and port flags. Traffic is **not encrypted**; on untrusted networks, keep it on localhost, use `--enable-auth`, and put it behind a TLS proxy or VPN.
+See [Configuration → Network](Configuration#network) for the host and port flags. Traffic is **not encrypted**; on untrusted networks, keep it on localhost, use `--enable-auth`, and put it behind a [TLS proxy](Reverse-Proxy) or VPN.
 
 The Rust client in `kw-clients` (`SocketClient`) implements everything on this page. All message types live in `kw_types::socket`.
 

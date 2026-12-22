@@ -32,7 +32,7 @@ knightwatch users <add|remove|list|clear|token> …
 | `--ws-host <HOST>` | `127.0.0.1` | WebSocket address |
 | `--ws-port <PORT>` | `8085` | WebSocket port |
 
-> **Exposing Knightwatch:** everything listens on localhost by default. Before you bind to `0.0.0.0`, add a user and pass `--enable-auth`. Traffic is not encrypted, so put it behind a TLS proxy or VPN on untrusted networks.
+> **Exposing Knightwatch:** everything listens on localhost by default. Before you bind to `0.0.0.0`, add a user and pass `--enable-auth`. Traffic is not encrypted, so put it behind a [TLS proxy](Reverse-Proxy) or VPN on untrusted networks.
 
 ### Monitors
 
@@ -88,7 +88,7 @@ RUST_LOG=debug knightwatch --pid <PID>
 
 ## Config file
 
-Every setting a flag sets can live in `config.toml` instead. The server reads it from the config directory (see [File locations](#file-locations)), or from `--config <PATH>`. With no file, the defaults apply, exactly as with no flags.
+Every setting a flag sets can live in `config.toml` instead, along with a few that have no flag. The server reads it from the config directory (see [File locations](#file-locations)), or from `--config <PATH>`. With no file, the defaults apply, exactly as with no flags.
 
 ```toml
 update_check = true
@@ -123,6 +123,7 @@ A commented copy listing every key and its default is [`config.example.toml`](ht
 | `api.enabled` | `--no-api` (sets it to `false`) |
 | `api.host`, `api.port` | `--host`, `--port` |
 | `api.enable_auth` | `--enable-auth` |
+| `api.trusted_proxies` | none; see [Reverse Proxy](Reverse-Proxy#trusted-proxies) |
 | `api.enable_shutdown` | `--enable-shutdown` |
 | `api.dashboard` | `--no-dashboard` (sets it to `false`) |
 | `api.session_idle_timeout_mins` | `--session-idle-timeout-mins` |

@@ -63,7 +63,7 @@ Drop the Docker socket or D-Bus mount if you don't use that tracker.
 
 Host networking means the ports in `config.toml` (API `8083`, TCP `8084`, WebSocket `8085`) are opened on the host itself, exactly as with a native install. If something else already uses one, change it in `config.toml`.
 
-The API binds to `127.0.0.1` by default, so only the host can reach it. To reach it from other machines, set `host = "0.0.0.0"` under `[api]`, turn on `enable_auth`, and put a TLS proxy in front on untrusted networks. See [Authentication](Authentication).
+The API binds to `127.0.0.1` by default, so only the host can reach it. To reach it from other machines, set `host = "0.0.0.0"` under `[api]`, turn on `enable_auth`, and put a [TLS proxy](Reverse-Proxy) in front on untrusted networks. A proxy on the same host reaches it at `127.0.0.1`, so leave `host` alone there. See [Authentication](Authentication).
 
 ## Security
 
